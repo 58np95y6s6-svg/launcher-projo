@@ -16,6 +16,29 @@ import android.view.accessibility.AccessibilityManager
  */
 object FireTv {
 
+    /** Écran d'accueil qu'iBiTV vient de remplacer : paquet, classe de la fenêtre, instant (ms). */
+    class EcranRemplace(val paquet: String, val classe: String?, val quand: Long)
+
+    /**
+     * Dernier écran remplacé par l'ouverture automatique (même processus que l'accueil) :
+     * diagnostic montré sous « Ouverture automatique » pendant [DUREE_DIAGNOSTIC], pour
+     * reconnaître un écran d'Amazon renvoyé vers iBiTV à tort (recherche…).
+     */
+    @Volatile
+    var dernierRemplace: EcranRemplace? = null
+
+    private const val DUREE_DIAGNOSTIC = 15 * 60_000L
+
+    /** « Dernier écran remplacé il y a 2 min : com.amazon.tv.launcher.ui.HomeActivity » ; null si trop ancien. */
+    fun noteDiagnostic(e: EcranRemplace?, maintenant: Long): String? {
+        if (e == null) return null
+        val age = maintenant - e.quand
+        if (age < 0 || age > DUREE_DIAGNOSTIC) return null
+        val minutes = age / 60_000
+        val quand = if (minutes < 1) "à l'instant" else "il y a $minutes min"
+        return "Dernier écran remplacé $quand : ${e.classe ?: e.paquet}"
+    }
+
     /** true sur un Fire TV (Stick, Cube, téléviseurs Fire TV…). */
     fun estFireTv(context: Context): Boolean =
         context.packageManager.hasSystemFeature("amazon.hardware.fire_tv") ||

@@ -250,6 +250,7 @@ class RedirectionAccueil : NavigationTelecommande() {
         // Ouverture déjà demandée il y a moins de 1,5 s et pas encore affichée : inutile de redemander
         if (lancement != 0L && maintenant - lancement < 1_500) return
         Log.i(TAG, "Accueil remplacé par iBiTV : $paquet ($classe)")
+        FireTv.dernierRemplace = FireTv.EcranRemplace(paquet, classe, System.currentTimeMillis())
         ouvrirIBiTV()
     }
 

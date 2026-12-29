@@ -339,6 +339,8 @@ private fun contenuReglages(
             teinte = Teintes.accueil,
             // Mise en avant tant qu'elle n'est pas activée : seulement sur Fire TV, où elle est indispensable
             accent = (fireTv && !actif) || aFinir,
+            // Diagnostic : l'écran que l'ouverture automatique vient de remplacer (15 min)
+            note = if (actif) FireTv.noteDiagnostic(FireTv.dernierRemplace, System.currentTimeMillis()) else null,
             onClick = actions.ouvertureAuto,
         )
     }

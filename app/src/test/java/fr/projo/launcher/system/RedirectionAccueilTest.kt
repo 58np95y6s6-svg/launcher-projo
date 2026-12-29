@@ -68,9 +68,21 @@ class RedirectionAccueilTest {
             s.ecran(amazon, classe)
             assertNull("$classe renvoyé vers iBiTV", ouverte())
         }
-        // L'accueil lui-même reste remplacé
+        // L'accueil lui-même reste remplacé, et noté pour le diagnostic des Réglages
+        FireTv.dernierRemplace = null
         s.ecran(amazon, "com.amazon.tv.launcher.ui.HomeActivity_vNext")
         assertEquals(MainActivity::class.java.name, ouverte())
+        assertEquals("com.amazon.tv.launcher.ui.HomeActivity_vNext", FireTv.dernierRemplace?.classe)
+    }
+
+    @Test
+    fun noteDuDiagnostic() {
+        val e = FireTv.EcranRemplace(amazon, "com.amazon.tv.launcher.ui.HomeActivity", 1_000_000L)
+        assertEquals("Dernier écran remplacé à l'instant : com.amazon.tv.launcher.ui.HomeActivity", FireTv.noteDiagnostic(e, 1_030_000L))
+        assertEquals("Dernier écran remplacé il y a 2 min : com.amazon.tv.launcher.ui.HomeActivity", FireTv.noteDiagnostic(e, 1_000_000L + 150_000L))
+        assertEquals("Dernier écran remplacé à l'instant : $amazon", FireTv.noteDiagnostic(FireTv.EcranRemplace(amazon, null, 0L), 0L))
+        assertNull(FireTv.noteDiagnostic(e, 1_000_000L + 16 * 60_000L))
+        assertNull(FireTv.noteDiagnostic(null, 0L))
     }
 
     /** Bug corrigé : Prime Video (com.amazon.firebat sur Fire TV) était pris pour l'accueil Amazon et refermé aussitôt. */
