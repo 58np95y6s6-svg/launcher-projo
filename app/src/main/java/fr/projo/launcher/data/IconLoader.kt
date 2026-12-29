@@ -136,8 +136,8 @@ class IconLoader(private val context: Context) {
 
     /** Règle d'illustration de l'app : par son paquet, sinon par son nom affiché. */
     private fun regle(paquet: String): Illustrations.Regle? {
-        // Aucune image livrée : inutile de lire les noms des apps
-        if (fichiers.isEmpty()) return null
+        // Aucune image livrée ni dessinée : inutile de lire les noms des apps
+        if (fichiers.isEmpty() && Illustrations.DESSINEES.isEmpty()) return null
         val id = idsParPaquet.getOrPut(paquet) {
             val r = Illustrations.parPaquet(paquet)
                 ?: libelles(paquet).firstNotNullOfOrNull { Illustrations.parLibelle(it) }
@@ -172,6 +172,11 @@ class IconLoader(private val context: Context) {
      */
     private fun illustration(paquet: String, format: FormatVisuel): AppVisual? {
         val regle = regle(paquet) ?: return null
+        if (regle.id in Illustrations.DESSINEES) {
+            val art = LogosDessines.dessiner(regle.id, format.largeur, format.hauteur) ?: return null
+            val couleur = regle.couleur?.let { Color(it) } ?: couleurImage(art)
+            return AppVisual(art.asImageBitmap(), couleur, Color(couleurDesBords(art)))
+        }
         val banniere = Illustrations.fichierBanniere(regle.id)
         val icone = Illustrations.fichierIcone(regle.id)
         val ordre = if (format == FormatVisuel.CARRE) listOf(icone, banniere) else listOf(banniere, icone)

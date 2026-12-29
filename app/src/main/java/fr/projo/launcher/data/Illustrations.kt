@@ -15,6 +15,9 @@ object Illustrations {
     /** Dossier des images dans les assets de l'app. */
     const val DOSSIER = "illustrations"
 
+    /** Illustrations dessinées par iBiTV au lieu d'une image livrée (voir [LogosDessines]). */
+    val DESSINEES = setOf("airplay")
+
     fun fichierBanniere(id: String) = "$id.webp"
     fun fichierIcone(id: String) = "$id-icone.webp"
 
@@ -124,6 +127,8 @@ object Illustrations {
         regle("tvorange", "(la)?tvdorange|orangetv|tvorange", couleur = 0xFFFF7900),
         regle("bboxtv", "btv|bboxtv"),
         regle("sfrtv", "sfrtv.*", couleur = 0xFFE2001A),
+        // AirScreen (récepteur AirPlay) : logo AirPlay dessiné (DESSINEES)
+        regle("airplay", "airscreen.*", "com.ionitech.airscreen", couleur = 0xFF1E7BFF),
     )
 
     private val indexPaquets: Map<String, Regle> by lazy {
