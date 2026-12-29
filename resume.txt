@@ -1,0 +1,16 @@
+# Test de démarrage (émulateur Android TV)
+## debug
+TotalTime: 3051
+Total frames rendered: 130
+Janky frames: 130 (100.00%)
+50th percentile: 121ms
+90th percentile: 150ms
+99th percentile: 200ms
+## release
+TotalTime: 3286
+Total frames rendered: 148
+Janky frames: 148 (100.00%)
+50th percentile: 101ms
+90th percentile: 133ms
+99th percentile: 150ms
+RESULTAT: OK
