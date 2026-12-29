@@ -34,6 +34,23 @@ object DefaultFavorites {
         return trouves
     }
 
+    /**
+     * Applis ajoutées à la fin du dock UNE fois, le jour où elles sont installées (même après le
+     * premier lancement) : identifiant de l'ajout → paquet et noms acceptés. Retirée ensuite du
+     * dock par l'utilisateur, l'appli n'y revient pas.
+     */
+    private val ajoutsUneFois = listOf(
+        // AirScreen : recevoir la recopie d'écran AirPlay de l'iPhone
+        Triple("airscreen", "com.ionitech.airscreen", listOf("airscreen")),
+    )
+
+    /** Ajouts à faire parmi [apps] : identifiant de l'ajout → paquet trouvé. */
+    fun ajoutsUneFois(apps: List<AppInfo>): List<Pair<String, String>> = ajoutsUneFois.mapNotNull { (id, paquet, noms) ->
+        val app = apps.firstOrNull { it.packageName == paquet }
+            ?: apps.firstOrNull { !it.isSpecial && normaliser(it.label) in noms }
+        app?.let { id to it.packageName }
+    }
+
     /** « CANAL+ » → « canalplus », « Prime Vidéo » → « primevideo ». */
     fun normaliser(s: String): String {
         val sansAccents = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

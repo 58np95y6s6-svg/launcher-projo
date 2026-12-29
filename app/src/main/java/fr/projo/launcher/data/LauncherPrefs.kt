@@ -47,6 +47,7 @@ class LauncherPrefs(private val context: Context) {
         val FAVORIS = stringPreferencesKey("favoris")
         val MASQUEES = stringSetPreferencesKey("masquees")
         val DEFAUTS = booleanPreferencesKey("favoris_par_defaut_appliques")
+        val AJOUTS_UNE_FOIS = stringSetPreferencesKey("favoris_ajoutes_une_fois")
         val SOURCES = stringPreferencesKey("sources_composant")
         val LOGOS = stringSetPreferencesKey("logos_remplaces")
         val ACCUEIL = stringPreferencesKey("apps_accueil")
@@ -102,6 +103,20 @@ class LauncherPrefs(private val context: Context) {
         context.dataStore.edit {
             it[Cles.FAVORIS] = list.distinct().joinToString("\n")
             it[Cles.DEFAUTS] = true
+        }
+    }
+
+    /**
+     * Ajoute [paquet] à la fin des favoris si l'ajout [id] n'a jamais été fait ; retiré ensuite,
+     * il ne revient pas.
+     */
+    suspend fun ajouterFavoriUneFois(id: String, paquet: String) {
+        context.dataStore.edit {
+            val faits = it[Cles.AJOUTS_UNE_FOIS].orEmpty()
+            if (id in faits) return@edit
+            val favoris = it[Cles.FAVORIS]?.split('\n')?.filter { p -> p.isNotBlank() }.orEmpty()
+            it[Cles.FAVORIS] = (favoris + paquet).distinct().joinToString("\n")
+            it[Cles.AJOUTS_UNE_FOIS] = faits + id
         }
     }
 

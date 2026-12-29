@@ -240,6 +240,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (!p.homeDefaultsApplied) {
                 prefs.applyDefaultHomeApps(DefaultFavorites.findHomeApps(liste))
             }
+            // Après les favoris par défaut (qui remplacent la liste au premier lancement)
+            for ((id, paquet) in DefaultFavorites.ajoutsUneFois(liste)) prefs.ajouterFavoriUneFois(id, paquet)
         }
     }
 
