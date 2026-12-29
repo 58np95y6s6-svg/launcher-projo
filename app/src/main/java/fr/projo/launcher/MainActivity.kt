@@ -319,6 +319,7 @@ class MainActivity : ComponentActivity() {
                     date = { vm.actions.openDate() },
                     sound = { vm.actions.openSound() },
                     allSettings = { vm.actions.openSettings() },
+                    ecran = { vm.actions.openDisplay() },
                     ouvertureAuto = { montrerAide = true },
                     close = { montrerReglages = false; focusApres = focusReglages },
                     design = { montrerDesign = true },

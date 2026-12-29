@@ -3,6 +3,7 @@ package fr.projo.launcher.system
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
@@ -35,6 +36,25 @@ class SystemActions(private val context: Context, private val repo: AppRepositor
     fun openDate() = ouvrirPremier(Intent(Settings.ACTION_DATE_SETTINGS), Intent(Settings.ACTION_SETTINGS))
 
     fun openSound() = ouvrirPremier(Intent(Settings.ACTION_SOUND_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+
+    /**
+     * « Écran » : la page de résolution de l'appli Réglages du boîtier si elle en déclare une
+     * (Amlogic : « outputmode »…), sinon la page Affichage, sinon les Réglages.
+     */
+    fun openDisplay() {
+        pageResolution()?.let { if (repo.start(it)) return }
+        ouvrirPremier(Intent(Settings.ACTION_DISPLAY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+    }
+
+    private fun pageResolution(): Intent? = runCatching {
+        val reglages = Intent(Settings.ACTION_SETTINGS).resolveActivity(pm)?.packageName ?: return null
+        @Suppress("DEPRECATION")
+        val activites = pm.getPackageInfo(reglages, PackageManager.GET_ACTIVITIES).activities ?: return null
+        val a = activites.firstOrNull { it.exported && it.enabled && it.permission == null && R_RESOLUTION.containsMatchIn(it.name) }
+            ?: return null
+        Log.i(AppRepository.TAG, "Page de résolution : ${a.name}")
+        Intent(Intent.ACTION_MAIN).setClassName(a.packageName, a.name)
+    }.getOrNull()
 
     fun openStorage() = ouvrirPremier(
         Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
@@ -111,5 +131,10 @@ class SystemActions(private val context: Context, private val repo: AppRepositor
         }
         Toast.makeText(context, "Réglage indisponible sur cet appareil", Toast.LENGTH_SHORT).show()
         return false
+    }
+
+    private companion object {
+        /** Nom d'activité d'une page de résolution (« OutputmodeActivity », « ScreenResolution… »). */
+        val R_RESOLUTION = Regex("outputmode|resolution", RegexOption.IGNORE_CASE)
     }
 }

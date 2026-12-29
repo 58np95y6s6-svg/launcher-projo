@@ -144,7 +144,7 @@ class ReglagesTest(nomDesign: String) : BancAccueil(nomDesign) {
             "suggestions".takeIf { design.suggestionsTmdb },
             "defilement".takeIf { design == Design.GALERIE }, "masquees", "nouveautes", "ambiance",
             "appairer", "telephones", "envoyer", "puces", "aide-telecommande",
-            "langue", "date", "son", "tous",
+            "ecran", "langue", "date", "son", "tous",
         ).map { "reglage:$it" }.toSet()
         val composees = etiquettesTuiles()
         if (composees != attendues) {

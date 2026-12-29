@@ -25,6 +25,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import fr.projo.launcher.system.FireTv
+import fr.projo.launcher.system.InfosEcran
 import androidx.compose.ui.platform.testTag
 import fr.projo.launcher.LauncherViewModel
 import fr.projo.launcher.ambiance.ModeAmbiance
@@ -87,6 +88,8 @@ class SettingsActions(
     val pucesNfc: () -> Unit = {},
     /** Envoyer sur la TV : liens du téléphone, VPN, bouton Partager de l'iPhone. */
     val envoyerTv: () -> Unit = {},
+    /** Écran : page de résolution du boîtier. */
+    val ecran: () -> Unit = {},
 )
 
 /**
@@ -561,9 +564,21 @@ private fun contenuReglages(
     )
 
     // ---------------- Système
+    // Écran : relu à chaque ouverture du panneau (la sortie a pu changer dans la page du boîtier)
+    val infosEcran = remember { InfosEcran.lire(contexte) }
+    val ecran = Reglage(
+        cle = "ecran",
+        icone = ProjoIcons.Ecran,
+        titre = "Écran et résolution",
+        valeur = infosEcran?.let { InfosEcran.resume(it) } ?: "Page système",
+        teinte = Teintes.ecran,
+        note = infosEcran?.let { InfosEcran.remarque(it) },
+        onClick = actions.ecran,
+    )
     val systeme = SectionReglages(
         "s-systeme", "SYSTÈME",
         listOf(
+            ecran,
             Reglage("langue", ProjoIcons.Langue, "Langue et clavier", "Page système", Teintes.langue, onClick = actions.language),
             Reglage("date", ProjoIcons.Horloge, "Date et heure", "Page système", Teintes.date, onClick = actions.date),
             Reglage("son", ProjoIcons.Volume, "Son", "Page système", Teintes.son, onClick = actions.sound),
@@ -598,6 +613,7 @@ object Teintes {
     val appairer = Color(0xFF0EA5E9)
     val telephones = Color(0xFF22C55E)
     val clavier = Color(0xFFA855F7)
+    val ecran = Color(0xFF38BDF8)
     val langue = Color(0xFF3B82F6)
     val date = Color(0xFFEF4444)
     val son = Color(0xFFF43F5E)
