@@ -243,8 +243,13 @@ class RedirectionAccueil : NavigationTelecommande() {
             return
         }
         if (paquet !in accueils) return
+        // Recherche d'Amazon (ouverte depuis l'Appstore ou les applis) : un écran de l'accueil
+        // Amazon, mais pas l'accueil lui-même. On la laisse, sinon impossible de chercher une appli.
+        val classe = event.className?.toString()
+        if (estRecherche(classe)) return
         // Ouverture déjà demandée il y a moins de 1,5 s et pas encore affichée : inutile de redemander
         if (lancement != 0L && maintenant - lancement < 1_500) return
+        Log.i(TAG, "Accueil remplacé par iBiTV : $paquet ($classe)")
         ouvrirIBiTV()
     }
 
@@ -294,6 +299,9 @@ class RedirectionAccueil : NavigationTelecommande() {
 
         /** Au-delà, l'appui sur Maison est un appui long. */
         private const val DUREE_APPUI_LONG = 700L
+
+        /** Écran de recherche d'un accueil (« …SearchActivity ») : jamais remplacé. */
+        internal fun estRecherche(classe: String?): Boolean = classe?.contains("search", ignoreCase = true) == true
 
         /** Pause après un appui long : 10 min sans changement d'écran (prolongée à chaque écran). */
         private const val PAUSE_AMAZON = 10 * 60_000L

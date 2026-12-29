@@ -58,6 +58,21 @@ class RedirectionAccueilTest {
         assertEquals(MainActivity::class.java.name, ouverte())
     }
 
+    /** Bug corrigé : « Rechercher » depuis l'Appstore ouvre la recherche de l'accueil Amazon, qui renvoyait vers iBiTV. */
+    @Test
+    fun laRechercheAmazonResteOuverte() {
+        val s = service()
+        s.ecran(appstore, "com.amazon.venezia.MainActivity")
+        assertNull(ouverte())
+        for (classe in listOf("com.amazon.tv.launcher.ui.SearchActivity", "com.amazon.tv.search.ui.KeyboardSearchActivity_vNext")) {
+            s.ecran(amazon, classe)
+            assertNull("$classe renvoyé vers iBiTV", ouverte())
+        }
+        // L'accueil lui-même reste remplacé
+        s.ecran(amazon, "com.amazon.tv.launcher.ui.HomeActivity_vNext")
+        assertEquals(MainActivity::class.java.name, ouverte())
+    }
+
     /** Bug corrigé : Prime Video (com.amazon.firebat sur Fire TV) était pris pour l'accueil Amazon et refermé aussitôt. */
     @Test
     fun primeVideoResteOuvert() {
